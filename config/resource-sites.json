@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "defaultSite": "bres",
+  "sites": [
+    { "id": "bres", "name": "bres 资源站", "baseUrl": "https://bres.eit.cc", "enabled": true },
+    { "id": "bres2", "name": "bres2 资源站", "baseUrl": "https://bres2.eit.cc", "enabled": true },
+    { "id": "bres3", "name": "bres3 资源站", "baseUrl": "https://bres3.eit.cc", "enabled": true },
+    { "id": "bres4", "name": "bres4 资源站", "baseUrl": "https://bres4.eit.cc", "enabled": true },
+    { "id": "bres5", "name": "bres5 资源站", "baseUrl": "https://bres5.eit.cc", "enabled": true },
+    { "id": "bres6", "name": "bres6 资源站", "baseUrl": "https://bres6.eit.cc", "enabled": true },
+    { "id": "bres7", "name": "bres7 资源站", "baseUrl": "https://bres7.eit.cc", "enabled": true },
+    { "id": "bres8", "name": "bres8 资源站", "baseUrl": "https://bres8.eit.cc", "enabled": true },
+    { "id": "bres9", "name": "bres9 资源站", "baseUrl": "https://bres9.eit.cc", "enabled": true },
+    { "id": "bres10", "name": "bres10 资源站", "baseUrl": "https://bres10.eit.cc", "enabled": true },
+    { "id": "bres11", "name": "bres11 资源站", "baseUrl": "https://bres11.eit.cc", "enabled": true },
+    { "id": "bres12", "name": "bres12 资源站", "baseUrl": "https://bres12.eit.cc", "enabled": true }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "loverbook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:resources": "node scripts/sync-resources.mjs",
+    "dev": "node scripts/sync-resources.mjs && nuxt dev",
+    "build": "node scripts/sync-resources.mjs && nuxt build",
+    "generate": "node scripts/sync-resources.mjs && nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "node scripts/sync-resources.mjs && nuxt prepare"
+  },
+  "dependencies": {
+    "marked": "^17.0.6",
+    "nuxt": "^4.7.1",
+    "uikit": "^3.23.10",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
