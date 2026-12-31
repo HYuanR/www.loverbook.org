@@ -66,7 +66,7 @@ export function useLibrary() {
     return allCache
   }
 
-  /** 书籍详情：SSR 走单书接口（payload 轻量），客户端走分片内存检索 */
+  /** 书籍详情：SSR 走单书接口（payload 轻量），客户端走单书静态文件（600B，直链秒开） */
   async function findBook(id: string): Promise<BookSummary | null> {
     if (server) {
       try {
@@ -75,8 +75,16 @@ export function useLibrary() {
         return null
       }
     }
-    const all = await loadAll()
-    return all.find((b) => b.id === id) || null
+    try {
+      return await fetchJson(`/data/book/${encodeURIComponent(id)}.json`)
+    } catch {
+      try {
+        const all = await loadAll()
+        return all.find((b) => b.id === id) || null
+      } catch {
+        return null
+      }
+    }
   }
 
   /** 章节目录：运行时直连资源站单书清单（CORS 开放） */
@@ -92,17 +100,30 @@ export function useLibrary() {
     return res.text()
   }
 
+  let searchIdxPromise: Promise<Array<{ i: string; t: string; a: string; c: string }>> | null = null
+
+  /** 轻量搜索索引（~1MB 一次加载，内存过滤） */
+  async function loadSearchIndex() {
+    if (!searchIdxPromise) searchIdxPromise = fetchJson('/data/search-index.json')
+    return searchIdxPromise
+  }
+
   async function searchBooks(q: string, limit = 30): Promise<BookSummary[]> {
     const needle = q.trim().toLowerCase()
     if (!needle) return []
-    const all = await loadAll()
-    const out: BookSummary[] = []
-    for (const b of all) {
-      const hay = `${b.title} ${b.author} ${b.category} ${b.tags.join(' ')}`.toLowerCase()
-      if (hay.includes(needle)) out.push(b)
-      if (out.length >= limit) break
+    const lite = await loadSearchIndex()
+    const hits: string[] = []
+    for (const row of lite) {
+      const hay = `${row.t} ${row.a} ${row.c}`.toLowerCase()
+      if (hay.includes(needle)) hits.push(row.i)
+      if (hits.length >= limit) break
     }
-    return out
+    if (!hits.length) return []
+    // 单书文件并发取详情
+    const results = await Promise.all(hits.map((id) =>
+      fetchJson(`/data/book/${encodeURIComponent(id)}.json`).catch(() => null),
+    ))
+    return results.filter(Boolean) as BookSummary[]
   }
 
   return { loadIndex, loadSlice, loadAll, findBook, loadChapters, loadChapterText, searchBooks, paginate }

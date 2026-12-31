@@ -116,9 +116,13 @@ async function main() {
   const routes = books.map((b) => `/books/${b.id}/`)
   fs.writeFileSync(path.join(cacheDir, 'library', 'routes.json'), JSON.stringify(routes), 'utf8')
 
-  // 前端运行时分片：public/data/（每 400 本一片，供首页/分类/搜索按需加载）
+  // 前端运行时数据：public/data/
+  //  - books-NNN.json 分片（预渲染页兜底）
+  //  - book/<id>.json 单书小文件（SPA 直链/阅读页快速取数）
+  //  - search-index.json 轻量索引（id/title/author/category，内存过滤）
   const dataDir = path.join(root, 'public', 'data')
   ensureDir(dataDir)
+  ensureDir(path.join(dataDir, 'book'))
   const SLICE = 400
   const sliceCount = Math.ceil(books.length / SLICE)
   for (let i = 0; i < sliceCount; i++) {
@@ -130,6 +134,11 @@ async function main() {
     sliceCount,
     categories: catIndex,
   }), 'utf8')
+  for (const b of books) {
+    fs.writeFileSync(path.join(dataDir, 'book', `${encodeURIComponent(b.id)}.json`), JSON.stringify(b), 'utf8')
+  }
+  const lite = books.map((b) => ({ i: b.id, t: b.title, a: b.author, c: b.category }))
+  fs.writeFileSync(path.join(dataDir, 'search-index.json'), JSON.stringify(lite), 'utf8')
 
   // sitemap.xml（全站详情页 + 分类 + 首页分页）
   const siteBase = 'https://www.loverbook.org'

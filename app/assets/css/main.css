@@ -83,7 +83,16 @@ a, .uk-link { color: var(--lb-accent); }
 .lb-topbar { display: none; }
 
 /* 移动端：抽屉侧栏 + 底部 tabbar */
+.lb-tabbar { display: none; }
 @media (max-width: 960px) {
+  .lb-tabbar {
+    display: flex;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1020;
+    justify-content: space-around;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--lb-line);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
   .lb-sidebar { position: fixed; z-index: 1030; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s ease; height: 100vh; }
   .lb-sidebar.lb-open { transform: translateX(0); }
   .lb-main { padding: 14px 14px 88px; }

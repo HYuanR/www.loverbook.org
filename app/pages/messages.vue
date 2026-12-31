@@ -15,7 +15,7 @@
           <li :class="{ 'uk-active': tab === 'notices' }"><a href="#" @click.prevent="tab = 'notices'">通知<span v-if="unreadNotices" class="uk-badge uk-margin-small-left">{{ unreadNotices }}</span></a></li>
         </ul>
 
-        <div v-if="tab === 'chats'">
+        <div v-if="tab === 'chats' && !activeChat">
           <div v-if="loading" class="lb-loading"><span uk-spinner="ratio:1" /> 加载中…</div>
           <div v-else-if="conversations.length" class="lb-msg-list">
             <a v-for="c in conversations" :key="c.id" href="#" @click.prevent="openChat(c)">
@@ -27,6 +27,19 @@
             </a>
           </div>
           <div v-else class="lb-empty"><span uk-icon="comments" /><div>{{ t('暂无内容') }}</div></div>
+        </div>
+
+        <div v-else-if="activeChat">
+          <a href="#" class="lb-muted" style="text-decoration:none" @click.prevent="activeChat = null"><span uk-icon="chevron-left" /> 返回</a>
+          <b style="margin-left:8px">{{ activeChat.title }}</b>
+          <div v-if="chatLoading" class="lb-loading"><span uk-spinner="ratio:1" /> 加载中…</div>
+          <div v-else class="uk-margin-top" style="display:flex;flex-direction:column;gap:10px">
+            <div v-for="m in chatMessages" :key="m.id" :style="m.sender_id === auth.user.value?.id ? 'align-self:flex-end' : 'align-self:flex-start'"
+              style="max-width:75%;padding:8px 14px;border-radius:14px;background:var(--lb-accent-weak);font-size:14.5px">
+              {{ m.body || m.content }}
+            </div>
+            <div v-if="!chatMessages.length" class="lb-empty">{{ t('暂无内容') }}</div>
+          </div>
         </div>
 
         <div v-else>
@@ -57,7 +70,21 @@ const tab = ref<'chats' | 'notices'>('chats')
 const loading = ref(false)
 const conversations = ref<Array<{ id: string; title: string; last_message: string; avatar: string; updated_at: string }>>([])
 const notices = ref<Array<{ id: number; title: string; body: string; is_read: number; created_at: string }>>([])
+const activeChat = ref<{ id: string; title: string } | null>(null)
+const chatLoading = ref(false)
+const chatMessages = ref<Array<{ id: number; sender_id: number; body?: string; content?: string }>>([])
 const unreadChats = computed(() => conversations.value.filter((c) => c.unread).length)
+
+async function openChat(c: { id: string; title: string }) {
+  activeChat.value = c
+  chatLoading.value = true
+  chatMessages.value = []
+  try {
+    const data = await auth.request(`/v1/messages/conversations/${c.id}/messages`) as { messages?: Array<{ id: number; sender_id: number; body?: string; content?: string }> }
+    chatMessages.value = data.messages || []
+  } catch { /* 忽略 */ }
+  chatLoading.value = false
+}
 
 async function load() {
   if (!auth.user.value) return
@@ -73,11 +100,6 @@ async function load() {
     notices.value = nd.notifications || []
   } catch { /* 忽略 */ }
   loading.value = false
-}
-
-function openChat(c: { id: string }) {
-  // 打开会话详情（真实接口 /v1/messages/conversations/:id/messages）
-  alert(`会话 ${c.title} 详情即将可用`)
 }
 
 watch(() => auth.user.value?.id, (v) => { if (v) load() }, { immediate: true })
